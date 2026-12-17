@@ -15,12 +15,12 @@ as well); they show the same report.
 
 ## Follow a parcel
 
-The `@zhann/follow-parcel` workflow looks once, so a wrong code or postal code fails straight away,
-then keeps looking until the parcel is delivered or picked up:
+The `@zhann/follow-bpost-parcel` workflow looks once, so a wrong code or postal code fails straight
+away, then keeps looking until the parcel is delivered or picked up:
 
 ```bash
 swamp extension pull @zhann/bpost-parcel
-swamp workflow run @zhann/follow-parcel \
+swamp workflow run @zhann/follow-bpost-parcel \
   --input code=<tracking code> --input postcode=<postal code> --input label=<name>
 ```
 
@@ -84,6 +84,9 @@ swamp extension update
 
 Pulling or updating `@zhann/bpost-parcel` by name upgrades this package only. The report stays at
 the version it had until it is pulled or updated by its own name.
+
+Before 2026.12.17.1 the workflow was called `@zhann/follow-parcel`; run `@zhann/follow-bpost-parcel`
+instead.
 
 ## Keep the datastore local
 

@@ -5,7 +5,7 @@
  * paced by where the parcel is (see {@link nextCheckSeconds}): every 15
  * minutes in transit, every minute once it is out for delivery, every 30
  * seconds while the postman's round is live, and it returns when the parcel
- * is delivered or picked up. The `@zhann/follow-parcel` workflow runs the two.
+ * is delivered or picked up. The `@zhann/follow-bpost-parcel` workflow runs the two.
  *
  * Every look writes the `status` resource, which is what the TUI shows; while
  * the round is live it also appends to that day's `round` resource, whose
@@ -338,7 +338,7 @@ async function setArchived(ctx: MethodContext, archived: boolean) {
  */
 export const model = {
   type: "@zhann/bpost-parcel",
-  version: "2026.11.19.1",
+  version: "2026.12.17.1",
   upgrades: [
     {
       toVersion: "2026.11.06.2",
@@ -387,6 +387,12 @@ export const model = {
       toVersion: "2026.11.19.1",
       description: "The shared status schema gains the PostNL carrier, and a window can be " +
         'a "from" time; arguments unchanged.',
+      upgradeAttributes: (old: Record<string, unknown>) => old,
+    },
+    {
+      toVersion: "2026.12.17.1",
+      description: "Its workflow is now @zhann/follow-bpost-parcel, named after its carrier " +
+        "like the others; arguments unchanged.",
       upgradeAttributes: (old: Record<string, unknown>) => old,
     },
   ],

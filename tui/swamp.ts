@@ -1,7 +1,7 @@
 /**
  * The TUI's only way in or out: the swamp CLI. Reads go through
  * `swamp data query`; actions start a carrier's follow workflow
- * (`@zhann/follow-parcel`, `@zhann/follow-dhl-parcel` or
+ * (`@zhann/follow-bpost-parcel`, `@zhann/follow-dhl-parcel` or
  * `@zhann/follow-postnl-parcel`) or run a behavior method. Nothing here reads
  * `.swamp/` directly.
  *
@@ -90,7 +90,7 @@ export const POSTCODE_PATTERN = /^[A-Za-z0-9 -]{3,10}$/;
 
 /** The follow workflow of each carrier. */
 export const FOLLOW_WORKFLOW: Record<Carrier, string> = {
-  bpost: "@zhann/follow-parcel",
+  bpost: "@zhann/follow-bpost-parcel",
   dhl: "@zhann/follow-dhl-parcel",
   postnl: "@zhann/follow-postnl-parcel",
 };
@@ -172,10 +172,15 @@ export async function startFollow(repoDir: string, p: NewParcel): Promise<string
   return log;
 }
 
+/** What bpost's follow workflow was called before 2026.12.17.1; its runs may still be going. */
+const LEGACY_FOLLOW_WORKFLOWS = ["@zhann/follow-parcel"];
+
 /** Ids of the running follow runs, of any carrier, for a tracking code. */
 export async function runningFollows(run: Runner, code: string): Promise<string[]> {
   if (!CODE_PATTERN.test(code) && !DHL_CODE_PATTERN.test(code)) return [];
-  const names = Object.values(FOLLOW_WORKFLOW).map((w) => `workflowName == "${w}"`).join(" || ");
+  const names = [...Object.values(FOLLOW_WORKFLOW), ...LEGACY_FOLLOW_WORKFLOWS]
+    .map((w) => `workflowName == "${w}"`)
+    .join(" || ");
   const r = await run([
     "workflow",
     "history",

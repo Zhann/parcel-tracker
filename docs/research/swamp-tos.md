@@ -185,7 +185,7 @@ is a separate program that runs the `swamp` CLI.
   sent as typed; `--input` values, paths, outputs and `data query` predicates
   are redacted
   ([About Usage Telemetry](https://swamp-club.com/manual/explanation/usage-telemetry)).
-  For us, the workflow name `follow-parcel`, the behavior names and the method
+  For us, the workflow name `follow-bpost-parcel`, the behavior names and the method
   names (`snapshot`, `follow`) go up. Tracking codes, postcodes and the parcel data do not.
 - **The GitHub README contradicts itself.**
   [L594-L598](https://github.com/swamp-club/swamp/blob/f4852124e69ee4cc44e96f2e4afc6746ed1f4b29/README.md#L594-L598)
@@ -276,7 +276,7 @@ is a separate program that runs the `swamp` CLI.
 - **AGPL: allowed.** Swamp is not modified, so §13 does not apply. The wrapper
   is a separate program that runs the CLI.
 - **Exception's anti-substitute clause:** it applies to *extensions*. A wrapper
-  that only starts `follow-parcel` is nowhere near "a practical substitute for
+  that only starts `follow-bpost-parcel` is nowhere near "a practical substitute for
   Swamp".
 - **SLA: not explicitly addressed, and the closest clauses lean against.**
   "Derivative Work" includes work that "exposes to third parties the

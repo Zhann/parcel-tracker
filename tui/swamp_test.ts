@@ -1,5 +1,5 @@
 import { assertEquals, assertThrows } from "jsr:@std/assert@1.0.13";
-import { carrierFor, followArgs } from "./swamp.ts";
+import { carrierFor, followArgs, runningFollows } from "./swamp.ts";
 
 Deno.test("carrierFor tells DHL numbers from bpost codes", () => {
   assertEquals(carrierFor("1234567890"), "dhl");
@@ -21,7 +21,7 @@ Deno.test("followArgs starts the carrier's own workflow", () => {
     [
       "workflow",
       "run",
-      "@zhann/follow-parcel",
+      "@zhann/follow-bpost-parcel",
       "--repo-dir",
       "/repo",
       "--input",
@@ -105,4 +105,17 @@ Deno.test("followArgs passes a PostNL barcode in upper case, as PostNL's status 
     label: "",
   });
   assertEquals(args[6], "code=3SABCD123456789");
+});
+
+Deno.test("runningFollows still finds bpost runs started under the old workflow name", async () => {
+  let filter = "";
+  const ids = await runningFollows((args) => {
+    filter = args[args.indexOf("--filter") + 1];
+    const stdout = JSON.stringify({ results: [{ runId: "r1" }] });
+    return Promise.resolve({ ok: true, stdout, stderr: "" });
+  }, "323299990000000000000001");
+  assertEquals(ids, ["r1"]);
+  for (const name of ["@zhann/follow-bpost-parcel", "@zhann/follow-parcel"]) {
+    assertEquals(filter.includes(`workflowName == "${name}"`), true, name);
+  }
 });
