@@ -42,7 +42,7 @@ pull request and on `main`.
 - `extensions/models/_lib/format.ts` — times and words, shared by the report and the TUI.
 - `extensions/reports/parcel_report.ts` — `@zhann/parcel-report`, the parcel at a
   glance after every method; what someone with the extension and no TUI reads.
-- `workflows/workflow-follow-parcel.yaml` — snapshot, then follow.
+- `workflows/workflow-follow-bpost-parcel.yaml` — snapshot, then follow.
 - `workflows/workflow-follow-dhl-parcel.yaml` — the same for DHL.
 - `workflows/workflow-follow-postnl-parcel.yaml` — the same for PostNL.
 - `tui/` — the terminal view; it only talks to swamp through the CLI.
@@ -55,7 +55,7 @@ pull request and on `main`.
 ```bash
 deno task check   # fmt, lint, type-check
 deno task test    # no network
-swamp workflow validate @zhann/follow-parcel
+swamp workflow validate @zhann/follow-bpost-parcel
 swamp workflow validate @zhann/follow-dhl-parcel
 swamp workflow validate @zhann/follow-postnl-parcel
 ```
@@ -70,7 +70,7 @@ the `README.md` and `LICENSE` beside it:
 - `@zhann/parcel-report` — the `@zhann/parcel-report` report and the libs it
   imports. A report name can live in only one installed package, so every carrier
   depends on this one rather than ship their own copy.
-- `@zhann/bpost-parcel` — the bpost behavior and `@zhann/follow-parcel`.
+- `@zhann/bpost-parcel` — the bpost behavior and `@zhann/follow-bpost-parcel`.
 - `@zhann/dhl-parcel` — the DHL behavior and `@zhann/follow-dhl-parcel`.
 - `@zhann/postnl-parcel` — the PostNL behavior and `@zhann/follow-postnl-parcel`.
   PostNL's terms allow personal use only, and the README says so

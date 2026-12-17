@@ -1,6 +1,6 @@
 manifestVersion: 1
 name: "@zhann/bpost-parcel"
-version: "2026.11.19.1"
+version: "2026.12.17.1"
 license: MIT
 repository: "https://github.com/zhann/parcel-tracker"
 description: "A bpost parcel followed from announcement to the doorstep: status, round stops, pace and ETA."
@@ -12,7 +12,7 @@ labels:
 models:
   - bpost_parcel.ts
 workflows:
-  - workflow-follow-parcel.yaml
+  - workflow-follow-bpost-parcel.yaml
 dependencies:
   - "@zhann/parcel-report"
 additionalFiles:

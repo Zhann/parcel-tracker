@@ -13,5 +13,5 @@
 .claude/scheduled_tasks.json
 # END swamp managed section
 
-# follow-parcel runs started from the TUI
+# follow runs started from the TUI
 logs/

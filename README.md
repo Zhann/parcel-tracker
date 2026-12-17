@@ -36,7 +36,7 @@ barcode with PostNL, which reads the country from the postal code (`1234 AB` is
 NL, `1234` BE, `L-1234` LU); any other code with bpost. Without the TUI:
 
 ```bash
-swamp workflow run @zhann/follow-parcel --input code=<tracking code> --input postcode=<postal code> --input label=<name>
+swamp workflow run @zhann/follow-bpost-parcel --input code=<tracking code> --input postcode=<postal code> --input label=<name>
 swamp workflow run @zhann/follow-dhl-parcel --input code=<tracking number> --input label=<name>
 swamp workflow run @zhann/follow-postnl-parcel --input code=<barcode> --input postcode=<postal code> --input label=<name>
 ```
