@@ -2,11 +2,11 @@
 
 # Parcel tracker
 
-Swamp workflow that follows a bpost parcel to the doorstep, with a terminal view of its stops left and ETA. It follows DHL shipments and PostNL parcels too, by the carrier's own estimate. The datastore stays local, so parcel data never leaves this machine.
+Swamp workflow that follows a bpost parcel to the doorstep, with a terminal view of its stops left and ETA. It follows DHL shipments, PostNL parcels and Colis Privé parcels too, by the carrier's own estimate or status. The datastore stays local, so parcel data never leaves this machine.
 
-Unofficial: not made by, endorsed by or affiliated with bpost, DHL or PostNL. It is meant for
-following your own parcels, at the same pace bpost's own tracking page looks, within DHL's API
-limits, and as PostNL's terms allow for personal use.
+Unofficial: not made by, endorsed by or affiliated with bpost, DHL, PostNL or Colis Privé. It is
+meant for following your own parcels, at the same pace bpost's own tracking page looks, within DHL's
+API limits, and as PostNL's and Colis Privé's terms allow for personal use.
 
 ```text
  Parcels                                                                   11:30
@@ -33,12 +33,14 @@ deno task tui                       # PARCEL_POSTCODE=9050 pre-fills the postal 
 keeps running after the TUI quits. A 10-digit DHL Express waybill, or a DHL
 `JJD…`/`JVGL…` number, is followed with DHL and skips the postal code; a `3S…`
 barcode with PostNL, which reads the country from the postal code (`1234 AB` is
-NL, `1234` BE, `L-1234` LU); any other code with bpost. Without the TUI:
+NL, `1234` BE, `L-1234` LU); 12 digits (perhaps with `B` and the postal code
+after them) with Colis Privé; any other code with bpost. Without the TUI:
 
 ```bash
 swamp workflow run @zhann/follow-bpost-parcel --input code=<tracking code> --input postcode=<postal code> --input label=<name>
 swamp workflow run @zhann/follow-dhl-parcel --input code=<tracking number> --input label=<name>
 swamp workflow run @zhann/follow-postnl-parcel --input code=<barcode> --input postcode=<postal code> --input label=<name>
+swamp workflow run @zhann/follow-colisprive-parcel --input code=<parcel number> --input postcode=<postal code> --input label=<name>
 ```
 
 A PostNL parcel to any other country takes `--input country=<two letters>` too.
@@ -52,6 +54,7 @@ carriers you get parcels from:
 swamp extension pull @zhann/bpost-parcel   # bpost, no account needed
 swamp extension pull @zhann/dhl-parcel     # DHL, with your own API key
 swamp extension pull @zhann/postnl-parcel  # PostNL, no account needed
+swamp extension pull @zhann/colisprive-parcel  # Colis Privé, no account needed
 ```
 
 Each brings `@zhann/parcel-report`, the parcel-at-a-glance report every method prints, as a
@@ -112,3 +115,14 @@ hourly at a pickup point. The parse keeps the sender's company name and none of
 the receiver's name, street, or e-mail and phone hashes. PostNL's terms allow
 personal use and forbid passing the data on; see
 [docs/research/postnl-tos.md](docs/research/postnl-tos.md).
+
+The `@zhann/colisprive-parcel` behavior reads Colis Privé's tracking page, an
+HTML page with no API behind it, which answers only for the parcel number with
+the delivery address's postal code. Colis Privé gives events by day and no
+window, and no step code, so the phase is read from its words (English, French
+or Dutch). `follow` looks hourly in transit and at a pickup point, and every 15
+minutes once the parcel is out for delivery. The page shows the delivery
+address; the parse never reads it. Colis Privé's terms allow personal,
+non-commercial use, but the tracking host's robots.txt disallows everything,
+and Colis Privé becomes Paack from January 2027; see
+[docs/research/colisprive-tos.md](docs/research/colisprive-tos.md).

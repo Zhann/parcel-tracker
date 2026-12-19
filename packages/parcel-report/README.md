@@ -1,8 +1,8 @@
 # @zhann/parcel-report
 
-The parcel at a glance, after every method of a `@zhann/bpost-parcel`, `@zhann/dhl-parcel` or
-`@zhann/postnl-parcel` behavior: the step, the carrier's window, the stops left and ETA while a
-bpost round is live, and the latest events.
+The parcel at a glance, after every method of a `@zhann/bpost-parcel`, `@zhann/dhl-parcel`,
+`@zhann/postnl-parcel` or `@zhann/colisprive-parcel` behavior: the step, the carrier's window, the
+stops left and ETA while a bpost round is live, and the latest events.
 
 Every carrier package depends on this one, so pulling any of them brings it along; there is nothing
 to configure. It reads the behavior's `status` resource and asks nothing of the network.

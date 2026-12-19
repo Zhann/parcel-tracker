@@ -6,7 +6,7 @@
  * follow outlives the TUI; the TUI is only ever a window onto swamp's data. A
  * code shaped like a DHL number is followed with DHL, which needs no postal
  * code; a `3S…` barcode with PostNL, which reads the country from the postal
- * code; anything else with bpost.
+ * code; 12 digits with Colis Privé; anything else with bpost.
  *
  * PARCEL_POSTCODE pre-fills the postal code when adding.
  *
@@ -117,7 +117,7 @@ function onPromptKey(key: string) {
         // DHL needs no postal code.
         p.fields = p.fields.filter((x) => x.key !== "postcode");
       } else if (!CODE_PATTERN.test(f.value.trim())) {
-        return say("that is not a bpost, DHL or PostNL tracking code");
+        return say("that is not a bpost, DHL, PostNL or Colis Privé tracking code");
       }
     }
     if (f.key === "postcode" && !POSTCODE_PATTERN.test(f.value.trim())) {

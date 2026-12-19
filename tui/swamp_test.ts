@@ -119,3 +119,40 @@ Deno.test("runningFollows still finds bpost runs started under the old workflow 
     assertEquals(filter.includes(`workflowName == "${name}"`), true, name);
   }
 });
+
+Deno.test("carrierFor tells Colis Privé's 12 digits, with or without a postal code", () => {
+  assertEquals(carrierFor("770000000001"), "colisprive");
+  assertEquals(carrierFor(" 770000000001B1000 "), "colisprive");
+  assertEquals(carrierFor("770000000001b75001"), "colisprive");
+  assertEquals(carrierFor("77000000000"), "bpost");
+});
+
+Deno.test("followArgs gives Colis Privé the bare number, as its status holds it", () => {
+  assertEquals(
+    followArgs("/repo", {
+      carrier: "colisprive",
+      code: "770000000001B1000",
+      postcode: "1000",
+      label: "Books",
+    }),
+    [
+      "workflow",
+      "run",
+      "@zhann/follow-colisprive-parcel",
+      "--repo-dir",
+      "/repo",
+      "--input",
+      "code=770000000001",
+      "--input",
+      "label=Books",
+      "--input",
+      "postcode=1000",
+    ],
+  );
+  assertThrows(
+    () =>
+      followArgs("/r", { carrier: "colisprive", code: "770000000001", postcode: "", label: "" }),
+    Error,
+    "postal code",
+  );
+});

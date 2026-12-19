@@ -1,6 +1,6 @@
 # Parcel tracker
 
-Swamp workflow that follows a bpost (or DHL, or PostNL) parcel to the doorstep, with a terminal view of its stops left and ETA. The datastore stays local, so parcel data never leaves this machine.
+Swamp workflow that follows a bpost (or DHL, PostNL, or Colis Privé) parcel to the doorstep, with a terminal view of its stops left and ETA. The datastore stays local, so parcel data never leaves this machine.
 
 Hosted on GitHub at <https://github.com/zhann/parcel-tracker>; issues and pull
 requests live there, and `gh` works against it. Branches are named
@@ -29,6 +29,12 @@ pull request and on `main`.
   uses, the allow-list parse and the pace by phase. Same rule: nothing about the
   receiver is written (not even the e-mail and phone hashes), and of the sender
   only its company name.
+- `extensions/models/colisprive_parcel.ts` — the `@zhann/colisprive-parcel`
+  behavior, same methods; no key, and Colis Privé answers only for parcel
+  number and postal code.
+- `extensions/models/_lib/colisprive.ts` — Colis Privé's tracking page (HTML,
+  no API), the parse and the pace by phase. Same rule: the page shows the
+  delivery address and the parse never reads it; of the sender only its name.
 - `extensions/models/_lib/quota.ts` — the DHL key's calls a day (`dailyBudget`,
   250), shared by all DHL shipments: every look is counted in its behavior's
   `calls` resource, follows stretch their pace to share what is left, and none
@@ -45,6 +51,7 @@ pull request and on `main`.
 - `workflows/workflow-follow-bpost-parcel.yaml` — snapshot, then follow.
 - `workflows/workflow-follow-dhl-parcel.yaml` — the same for DHL.
 - `workflows/workflow-follow-postnl-parcel.yaml` — the same for PostNL.
+- `workflows/workflow-follow-colisprive-parcel.yaml` — the same for Colis Privé.
 - `tui/` — the terminal view; it only talks to swamp through the CLI.
 - `packages/<name>/` — one directory per published package: its `manifest.yaml`,
   and the `README.md` and `LICENSE` that ship with it. `packages_test.ts` checks
@@ -58,13 +65,14 @@ deno task test    # no network
 swamp workflow validate @zhann/follow-bpost-parcel
 swamp workflow validate @zhann/follow-dhl-parcel
 swamp workflow validate @zhann/follow-postnl-parcel
+swamp workflow validate @zhann/follow-colisprive-parcel
 ```
 
 Never point `.swamp.yaml` at a shared datastore.
 
 ## Publishing
 
-Four packages go to swamp-club, each from `packages/<name>/manifest.yaml`, with
+Five packages go to swamp-club, each from `packages/<name>/manifest.yaml`, with
 the `README.md` and `LICENSE` beside it:
 
 - `@zhann/parcel-report` — the `@zhann/parcel-report` report and the libs it
@@ -75,6 +83,10 @@ the `README.md` and `LICENSE` beside it:
 - `@zhann/postnl-parcel` — the PostNL behavior and `@zhann/follow-postnl-parcel`.
   PostNL's terms allow personal use only, and the README says so
   (docs/research/postnl-tos.md).
+- `@zhann/colisprive-parcel` — the Colis Privé behavior and
+  `@zhann/follow-colisprive-parcel`. Colis Privé's terms allow personal,
+  non-commercial use only, and the README says so
+  (docs/research/colisprive-tos.md).
 
 Every carrier package lists `@zhann/parcel-report` under `dependencies`, and
 none brings another carrier. Push `@zhann/parcel-report` first when it
