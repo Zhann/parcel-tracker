@@ -1,7 +1,7 @@
 /**
  * Words and times for a parcel, shared by the `@zhann/parcel-report` report
  * and the TUI. Times are Brussels-local, as bpost's windows and events are;
- * DHL's and PostNL's are converted to it.
+ * DHL's and PostNL's are converted to it. Colis Privé gives events by day only.
  *
  * @module
  */
@@ -52,11 +52,11 @@ export function relativeDay(day: string, now: Date): string {
   return `${d}/${m}`;
 }
 
-/** An event's Brussels-local `YYYY-MM-DDTHH:MM` as `DD/MM HH:MM`. */
+/** An event's Brussels-local `YYYY-MM-DDTHH:MM` as `DD/MM HH:MM`; a bare day as `DD/MM`. */
 export function eventStamp(at: string): string {
   const [day, time] = at.split("T");
   const [, m, d] = day.split("-");
-  return `${d}/${m} ${time}`;
+  return time ? `${d}/${m} ${time}` : `${d}/${m}`;
 }
 
 /** Minutes from `now` until an instant, as `in 35 min` or `any minute`. */

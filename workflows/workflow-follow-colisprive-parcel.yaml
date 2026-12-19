@@ -1,0 +1,68 @@
+id: df620c2f-5b66-4686-9642-6f5e8c6554d8
+name: "@zhann/follow-colisprive-parcel"
+description: >-
+  Follow one Colis Privé parcel until it is delivered or picked up: look once,
+  so a wrong number or postal code fails at once, then keep looking, paced by
+  where the parcel is. The run lasts as long as the parcel's journey (maxHours
+  at most); the TUI shows it while it runs.
+tags:
+  carrier: colisprive
+inputs:
+  properties:
+    code:
+      type: string
+      description: The Colis Privé parcel number, such as 770000000001.
+    postcode:
+      type: string
+      description: The delivery address's postal code; Colis Privé answers nothing without it.
+    label:
+      type: string
+      default: ""
+      description: A name for the parcel in the TUI. Empty shows the sender.
+    language:
+      type: string
+      enum: [EN, NL, FR]
+      default: EN
+      description: Language of Colis Privé's texts.
+    maxHours:
+      type: number
+      default: 120
+      description: Give up after this many hours.
+  required: [code, postcode]
+jobs:
+  - name: follow
+    description: Look once, then follow until delivered.
+    steps:
+      - name: snapshot
+        description: Look once and write the status; fails on a parcel Colis Privé does not know.
+        task:
+          type: behavior
+          behaviorType: "@zhann/colisprive-parcel"
+          behaviorName: colisprive-${{ inputs.code.lowerAscii() }}
+          methodName: snapshot
+          globalArgs:
+            itemCode: ${{ inputs.code }}
+            postalCode: ${{ inputs.postcode }}
+            label: ${{ inputs.label }}
+            language: ${{ inputs.language }}
+        dependsOn: []
+      - name: follow
+        description: Keep looking, paced by phase, until delivered, picked up, or maxHours.
+        task:
+          type: behavior
+          behaviorType: "@zhann/colisprive-parcel"
+          behaviorName: colisprive-${{ inputs.code.lowerAscii() }}
+          methodName: follow
+          globalArgs:
+            itemCode: ${{ inputs.code }}
+            postalCode: ${{ inputs.postcode }}
+            label: ${{ inputs.label }}
+            language: ${{ inputs.language }}
+          inputs:
+            maxHours: ${{ inputs.maxHours }}
+        dependsOn:
+          - step: snapshot
+            condition:
+              type: succeeded
+    dependsOn: []
+version: 1

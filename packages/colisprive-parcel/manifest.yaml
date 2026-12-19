@@ -1,0 +1,20 @@
+manifestVersion: 1
+name: "@zhann/colisprive-parcel"
+version: "2026.12.19.1"
+license: MIT
+repository: "https://github.com/zhann/parcel-tracker"
+description: "A Colis Privé parcel followed until it is delivered or picked up, from Colis Privé's own tracking page. No account needed."
+labels:
+  - colisprive
+  - parcel
+  - tracking
+
+models:
+  - colisprive_parcel.ts
+workflows:
+  - workflow-follow-colisprive-parcel.yaml
+dependencies:
+  - "@zhann/parcel-report"
+additionalFiles:
+  - README.md
+  - LICENSE
