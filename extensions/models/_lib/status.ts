@@ -9,7 +9,7 @@
 import { z } from "npm:zod@4";
 
 /** The carriers a status can come from. A status without one is bpost's. */
-export const CARRIERS = ["bpost", "dhl", "postnl"] as const;
+export const CARRIERS = ["bpost", "dhl", "postnl", "colisprive"] as const;
 
 /** A carrier, as the status records it. */
 export type Carrier = typeof CARRIERS[number];
@@ -19,6 +19,7 @@ export const CARRIER_WORD: Record<Carrier, string> = {
   bpost: "bpost",
   dhl: "DHL",
   postnl: "PostNL",
+  colisprive: "Colis Privé",
 };
 
 /** The carrier of a status; one written before carriers were recorded is bpost's. */
@@ -48,6 +49,7 @@ export type Phase = typeof PHASES[number];
 
 /** One timeline event. */
 export const EventSchema = z.object({
+  /** Brussels-local `YYYY-MM-DDTHH:MM`, or just the day when the carrier gives no time. */
   at: z.string(),
   location: z.string().nullable(),
   text: z.string(),

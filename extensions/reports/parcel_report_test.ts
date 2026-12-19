@@ -217,3 +217,22 @@ Deno.test("a window with only a start reads as a 'from' time", () => {
     "- **PostNL** today from 17:00",
   );
 });
+
+Deno.test("a Colis Privé parcel shows its events by day, with no window", () => {
+  const { markdown, json } = summarize({
+    ...POSTNL,
+    carrier: "colisprive",
+    itemCode: "770000000001",
+    label: "Books",
+    product: null,
+    weightGrams: null,
+    phase: "out_for_delivery",
+    step: { name: null, knownProcessStep: null, text: "Your parcel is being delivered." },
+    window: null,
+    events: [{ at: "2026-11-06", location: null, text: "Your parcel is being delivered." }],
+  }, NOW);
+  assertStringIncludes(markdown, "## Books — out for delivery");
+  assertStringIncludes(markdown, "- 06/11 · Your parcel is being delivered.");
+  assert(!markdown.includes("**Colis Privé**"));
+  assertEquals(json.carrier, "colisprive");
+});

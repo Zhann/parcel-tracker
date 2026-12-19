@@ -1,8 +1,9 @@
 /**
  * The TUI's only way in or out: the swamp CLI. Reads go through
  * `swamp data query`; actions start a carrier's follow workflow
- * (`@zhann/follow-bpost-parcel`, `@zhann/follow-dhl-parcel` or
- * `@zhann/follow-postnl-parcel`) or run a behavior method. Nothing here reads
+ * (`@zhann/follow-bpost-parcel`, `@zhann/follow-dhl-parcel`,
+ * `@zhann/follow-postnl-parcel` or `@zhann/follow-colisprive-parcel`) or run a
+ * behavior method. Nothing here reads
  * `.swamp/` directly.
  *
  * @module
@@ -10,6 +11,10 @@
 import { BEHAVIOR_TYPE, type Round } from "../extensions/models/bpost_parcel.ts";
 import { BEHAVIOR_TYPE as DHL_BEHAVIOR_TYPE } from "../extensions/models/dhl_parcel.ts";
 import { BEHAVIOR_TYPE as POSTNL_BEHAVIOR_TYPE } from "../extensions/models/postnl_parcel.ts";
+import {
+  BEHAVIOR_TYPE as COLISPRIVE_BEHAVIOR_TYPE,
+} from "../extensions/models/colisprive_parcel.ts";
+import { parcelNumber } from "../extensions/models/_lib/colisprive.ts";
 import { countryOf } from "../extensions/models/_lib/postnl.ts";
 import { type Carrier, carrierOf, type Status } from "../extensions/models/_lib/status.ts";
 import type { Row } from "./view.ts";
@@ -52,7 +57,8 @@ export async function listParcels(run: Runner): Promise<Row[]> {
   const rows = await query<Row>(
     run,
     `(modelType == "${BEHAVIOR_TYPE}" || modelType == "${DHL_BEHAVIOR_TYPE}" || ` +
-      `modelType == "${POSTNL_BEHAVIOR_TYPE}") && specName == "status"`,
+      `modelType == "${POSTNL_BEHAVIOR_TYPE}" || modelType == "${COLISPRIVE_BEHAVIOR_TYPE}") && ` +
+      `specName == "status"`,
     '{"name": modelName, "status": attributes}',
   );
   return rows
@@ -75,7 +81,10 @@ export interface NewParcel {
   /** bpost when absent. */
   carrier?: Carrier;
   code: string;
-  /** Required for bpost and PostNL; DHL only uses it for Parcel Germany and Netherlands. */
+  /**
+   * Required for bpost, PostNL and Colis Privé; DHL only uses it for Parcel Germany and
+   * Netherlands.
+   */
   postcode: string;
   label: string;
   /** DHL's service for the number; empty lets DHL find it. */
@@ -93,18 +102,21 @@ export const FOLLOW_WORKFLOW: Record<Carrier, string> = {
   bpost: "@zhann/follow-bpost-parcel",
   dhl: "@zhann/follow-dhl-parcel",
   postnl: "@zhann/follow-postnl-parcel",
+  colisprive: "@zhann/follow-colisprive-parcel",
 };
 
 /**
  * The carrier a tracking code looks like it belongs to: a 10-digit DHL
  * Express waybill or a DHL Parcel `JJD…`/`JVGL…` number is DHL's, a `3S…`
- * barcode PostNL's, anything else bpost's. bpost codes are 13-character S10
+ * barcode PostNL's, 12 digits (perhaps with `B` and the postal code after
+ * them) Colis Privé's, anything else bpost's. bpost codes are 13-character S10
  * codes or 24 digits.
  */
 export function carrierFor(code: string): Carrier {
   const c = code.trim();
   if (/^\d{10}$|^(JJD|JVGL)[A-Z0-9]{8,}$/i.test(c)) return "dhl";
   if (/^3S[A-Z0-9]{8,}$/i.test(c)) return "postnl";
+  if (/^\d{12}(B\d{4,5})?$/i.test(c)) return "colisprive";
   return "bpost";
 }
 
@@ -125,12 +137,20 @@ export function followArgs(repoDir: string, p: NewParcel): string[] {
           "Luxembourg one, or run @zhann/follow-postnl-parcel with --input country=",
       );
     }
+  } else if (carrier === "colisprive") {
+    if (!CODE_PATTERN.test(p.code.trim())) throw new Error("that is not a Colis Privé number");
+    if (!POSTCODE_PATTERN.test(p.postcode)) throw new Error("that is not a postal code");
   } else {
     if (!CODE_PATTERN.test(p.code)) throw new Error("that is not a bpost tracking code");
     if (!POSTCODE_PATTERN.test(p.postcode)) throw new Error("that is not a postal code");
   }
-  // PostNL's status holds the barcode in upper case; runningFollows matches on it.
-  const code = carrier === "postnl" ? p.code.trim().toUpperCase() : p.code;
+  // PostNL's status holds the barcode in upper case, Colis Privé's the number without the
+  // postal code some links carry; runningFollows matches on it.
+  const code = carrier === "postnl"
+    ? p.code.trim().toUpperCase()
+    : carrier === "colisprive"
+    ? parcelNumber(p.code)
+    : p.code;
   const inputs: Record<string, string> = { code, label: p.label };
   if (carrier !== "dhl" || p.postcode) inputs.postcode = p.postcode;
   if (carrier === "dhl" && p.service) inputs.service = p.service;
@@ -198,6 +218,14 @@ export async function parcelArgs(run: Runner, row: Row): Promise<NewParcel> {
   const r = await run(["behavior", "get", row.name, "--json"]);
   if (!r.ok) throw new Error(errorOf(r.stderr));
   const g = JSON.parse(r.stdout).globalArguments ?? {};
+  if (carrierOf(row.status) === "colisprive") {
+    return {
+      carrier: "colisprive",
+      code: g.itemCode,
+      postcode: g.postalCode,
+      label: g.label ?? "",
+    };
+  }
   if (carrierOf(row.status) === "postnl") {
     return {
       carrier: "postnl",

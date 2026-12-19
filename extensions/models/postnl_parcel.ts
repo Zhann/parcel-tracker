@@ -283,7 +283,15 @@ async function setArchived(ctx: MethodContext, archived: boolean) {
  */
 export const model = {
   type: "@zhann/postnl-parcel",
-  version: "2026.11.19.1",
+  version: "2026.12.19.1",
+  upgrades: [
+    {
+      toVersion: "2026.12.19.1",
+      description: "The shared status schema gains the Colis Privé carrier, and an event can " +
+        "be a day without a time; arguments unchanged.",
+      upgradeAttributes: (old: Record<string, unknown>) => old,
+    },
+  ],
   reports: ["@zhann/parcel-report"],
   globalArguments: GlobalArgsSchema,
   resources: {

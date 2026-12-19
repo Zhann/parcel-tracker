@@ -11,8 +11,8 @@ Unofficial: not made by, endorsed by or affiliated with PostNL. It is meant for 
 parcels, which PostNL's terms allow ("persoonlijk gebruik"); see [PostNL's terms](#postnls-terms)
 below.
 
-For bpost or DHL parcels, pull `@zhann/bpost-parcel` or `@zhann/dhl-parcel` instead (or as well);
-they show the same report.
+For bpost, DHL or Colis Privé parcels, pull `@zhann/bpost-parcel`, `@zhann/dhl-parcel` or
+`@zhann/colisprive-parcel` instead (or as well); they show the same report.
 
 ## Follow a parcel
 
