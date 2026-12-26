@@ -106,12 +106,22 @@ const RETURNING = new RegExp(
   ].join("|"),
   "i",
 );
-/** Back where it came from: the return is over. */
-const RETURNED =
+/** With the sender again, or about to be. */
+const TO_SENDER =
   /delivered to (the )?sender|livré (à|chez) (l['’])?expéditeur|(geleverd|bezorgd) (aan|bij) de afzender/i;
-const PICKED_UP = /picked up|collected|retiré|récupéré|opgehaald|afgehaald/i;
-/** "Ready to be collected", "disponible", "kan worden opgehaald": waiting, not fetched. */
-const READY = /ready|available|disponible|prêt|beschikbaar|klaar|kan worden|peut être/i;
+/**
+ * Fetched or delivered, as something that has happened. "Will be delivered",
+ * "could not be delivered" and "ready to be collected" must not match: `done`
+ * ends the follow, while a status missed here only keeps it looking.
+ */
+const PICKED_UP = new RegExp(
+  [
+    "(has been|was) (successfully )?(picked up|collected)",
+    "a (bien )?été (retiré|récupéré)",
+    "(is|werd) (succesvol )?(opgehaald|afgehaald)",
+  ].join("|"),
+  "i",
+);
 const PICKUP = new RegExp(
   [
     "relais",
@@ -127,7 +137,18 @@ const PICKUP = new RegExp(
   ].join("|"),
   "i",
 );
-const DELIVERED = /\bdelivered\b|\blivré|\bgeleverd|\bbezorgd|\bafgeleverd/i;
+/** See {@link PICKED_UP}; handed to Colis Privé itself is not delivered either. */
+const DELIVERED = new RegExp(
+  "(" + [
+    "^delivered",
+    "(has been|was) (successfully )?delivered",
+    "^livré",
+    "(a (bien )?été|est) livré",
+    "^(geleverd|bezorgd|afgeleverd)",
+    "\\b(is|werd) (succesvol )?(geleverd|bezorgd|afgeleverd)",
+  ].join("|") + ")(?!e? (to|à|aan) colis privé)",
+  "i",
+);
 
 /**
  * The tracker's phase for Colis Privé's status, read from its words in
@@ -136,9 +157,9 @@ const DELIVERED = /\bdelivered\b|\blivré|\bgeleverd|\bbezorgd|\bafgeleverd/i;
  * follow more slowly.
  */
 export function phaseOf(text: string): Phase {
-  if (RETURNED.test(text)) return "done";
+  if (TO_SENDER.test(text)) return DELIVERED.test(text) ? "done" : "returning";
   if (RETURNING.test(text)) return "returning";
-  if (PICKED_UP.test(text) && !READY.test(text)) return "done";
+  if (PICKED_UP.test(text)) return "done";
   if (OUT.test(text)) return "out_for_delivery";
   if (PICKUP.test(text)) return "at_pickup_point";
   if (DELIVERED.test(text)) return "done";

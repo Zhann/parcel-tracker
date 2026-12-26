@@ -89,6 +89,37 @@ Deno.test("phaseOf reads Colis Privé's words in English, French and Dutch", () 
   for (const [text, phase] of cases) assertEquals(phaseOf(text), phase, text);
 });
 
+Deno.test("phaseOf only ends a follow on something that has happened", () => {
+  const cases: [string, string][] = [
+    // Colis Privé's first status for a new parcel, in full.
+    [
+      "Your package has been prepared by your webmerchant. It will soon be delivered to " +
+      "Colis Privé.",
+      "in_transit",
+    ],
+    ["Your parcel has been delivered to Colis Privé.", "in_transit"],
+    ["Your parcel will be delivered tomorrow.", "in_transit"],
+    ["Your parcel could not be delivered.", "in_transit"],
+    ["Your parcel has not been delivered.", "in_transit"],
+    ["Votre colis sera livré demain.", "in_transit"],
+    ["Votre colis n'a pas pu être livré.", "in_transit"],
+    ["Votre colis n'a pas été livré.", "in_transit"],
+    ["Jouw pakket kon niet worden geleverd.", "in_transit"],
+    ["Jouw pakket is niet geleverd.", "in_transit"],
+    ["Your parcel has not been collected from the pickup point.", "at_pickup_point"],
+    ["Votre colis n'a pas été retiré au point relais.", "at_pickup_point"],
+    ["Jouw pakket kan worden opgehaald in het afhaalpunt.", "at_pickup_point"],
+    ["Your parcel will be delivered to the sender.", "returning"],
+    ["Votre colis sera livré à l'expéditeur.", "returning"],
+    ["Your parcel has been successfully delivered.", "done"],
+    ["Votre colis a bien été livré.", "done"],
+    ["Your parcel has been collected from the pickup point.", "done"],
+    ["Your parcel has been delivered to the sender.", "done"],
+    ["Jouw pakket is bezorgd bij de afzender.", "done"],
+  ];
+  for (const [text, phase] of cases) assertEquals(phaseOf(text), phase, text);
+});
+
 Deno.test("textOf drops tags and decodes entities", () => {
   assertEquals(textOf(" A&amp;B<br />&#233;t&eacute;&#160;x\n  y "), "A&B été x y");
 });
